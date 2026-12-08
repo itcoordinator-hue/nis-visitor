@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NIS Visitor Reports</title>
+<style>
+  :root{
+    --navy:#0b3d5c; --ink:#191919; --ink-2:#5f6b76; --line:#e2e7ec; --bg:#f3f6f8; --card:#fff;
+    --series:#257de0; --track:#eef2f6; --ok:#15803d; --ok-bg:#e8f6ec; --warn:#b45309; --warn-bg:#fdf3e2; --bad:#b91c1c; --bad-bg:#fdecec;
+    --r:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .hidden{display:none!important}
+  header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0;flex:1}
+  header small{opacity:.8;font-weight:400;margin-left:6px}
+  .hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+  main{max-width:1280px;margin:0 auto;padding:18px 20px 50px}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}
+  .filters label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+  .filters input,.filters select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:40px;background:#fff}
+  .filters .grow{flex:1;min-width:200px}
+  .filters .grow input{width:100%}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:none;padding:8px 12px;min-height:40px;font-weight:600;color:var(--ink-2)}
+  .seg button.on{background:var(--navy);color:#fff}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;min-height:40px;font-weight:600}
+  .btn:hover{background:#f6f8fa}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
+  .kpi .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+  .kpi .l{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+  .kpi.warn .v{color:var(--warn)} .kpi.bad .v{color:var(--bad)}
+  .charts{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:16px}
+  @media (max-width:860px){.charts{grid-template-columns:1fr}}
+  .charts h3,.card h3{margin:0 0 12px;font-size:14px}
+  .hbars{display:grid;gap:7px}
+  .hbar{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:13px;padding:2px 0;border-radius:6px}
+  .hbar:hover{background:#f7f9fb}
+  .hbar .lab{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar .trk{height:14px;position:relative}
+  .hbar .fill{height:14px;background:var(--series);border-radius:0 4px 4px 0;min-width:2px}
+  .hbar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .cols{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--line);padding-top:16px}
+  .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;min-width:4px}
+  .col .bar{width:100%;max-width:34px;background:var(--series);border-radius:4px 4px 0 0;min-height:0}
+  .col:hover .bar{filter:brightness(.88)}
+  .col .top{font-size:11px;color:var(--ink-2);margin-bottom:2px;font-variant-numeric:tabular-nums}
+  .xlabels{display:flex;gap:2px;font-size:11px;color:var(--ink-2);margin-top:4px}
+  .xlabels span{flex:1;text-align:center;min-width:4px;overflow:visible;white-space:nowrap}
+  .empty{color:var(--ink-2);padding:30px 0;text-align:center}
+  #tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12.5px;padding:6px 9px;border-radius:7px;z-index:40;white-space:nowrap}
+  .tbl-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:#f6f8fa;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);position:sticky;top:0;cursor:pointer;user-select:none}
+  th.sorted::after{content:" ▾"} th.sorted.asc::after{content:" ▴"}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;font-size:11.5px;border-radius:6px;padding:2px 7px;font-weight:600;background:#eef2f5;color:var(--ink-2)}
+  .tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.warn{background:var(--warn-bg);color:var(--warn)} .tag.bad{background:var(--bad-bg);color:var(--bad)}
+  a{color:var(--series)}
+  .two{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+  @media (max-width:860px){.two{grid-template-columns:1fr}}
+  .modal{position:fixed;inset:0;background:rgba(10,20,30,.55);display:grid;place-items:center;z-index:50;padding:16px}
+  .modal .box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px}
+  .modal h2{margin:0 0 6px;font-size:19px}
+  .modal input{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px;margin-bottom:12px}
+  .modal label{font-weight:600;font-size:13px;display:block;margin-bottom:4px}
+  .msg{font-size:13px;min-height:1.2em} .msg.bad{color:var(--bad)}
+  .status{font-size:12.5px;color:var(--ink-2);margin-bottom:10px}
+  @media print{
+    header .hbtn,.filters,#loadMore,.noprint{display:none!important}
+    body{background:#fff} .card,.kpi{box-shadow:none;border:1px solid #ddd}
+    .tbl-wrap{max-height:none;overflow:visible}
+    th{position:static}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Noble International School <small>Visitor reports – all campuses</small></h1>
+  <span class="hbtn" id="updated">—</span>
+  <button class="hbtn" id="autoBtn" title="Refresh every 2 minutes">Auto-refresh: off</button>
+  <button class="hbtn" id="logoutBtn">Sign out</button>
+</header>
+
+<main>
+  <div class="filters card">
+    <div>
+      <label>Period</label>
+      <div class="seg" id="rangeSeg">
+        <button data-r="today" class="on">Today</button><button data-r="yesterday">Yesterday</button>
+        <button data-r="week">7 days</button><button data-r="month">This month</button><button data-r="last30">30 days</button>
+      </div>
+    </div>
+    <div><label for="from">From</label><input type="date" id="from"></div>
+    <div><label for="to">To</label><input type="date" id="to"></div>
+    <div><label for="campus">Campus</label><select id="campus"><option value="">All campuses</option></select></div>
+    <div><label for="vtype">Visitor type</label><select id="vtype"><option value="">All types</option></select></div>
+    <div><label for="status">Status</label><select id="status"><option value="">Any</option><option value="IN">On site</option><option value="OUT">Checked out</option><option value="AUTO-OUT">Not checked out</option><option value="FLAG">Watch-list</option></select></div>
+    <div class="grow"><label for="q">Search</label><input type="search" id="q" placeholder="Name, QID, mobile, badge, host, company…"></div>
+    <button class="btn primary" id="loadBtn">Load</button>
+  </div>
+
+  <div class="status" id="status-line"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="charts">
+    <div class="card"><h3>Visits by campus</h3><div id="chCampus"></div></div>
+    <div class="card"><h3>Visits by visitor type</h3><div id="chType"></div></div>
+    <div class="card"><h3>Check-ins by hour of day</h3><div id="chHour"></div></div>
+    <div class="card"><h3 id="trendTitle">Visits per day</h3><div id="chDay"></div></div>
+  </div>
+
+  <div class="two">
+    <div class="card"><h3>Top purposes</h3><div id="chPurpose"></div></div>
+    <div class="card"><h3>Frequent visitors</h3><div id="frequent"></div></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <h3 style="margin:0" id="tblTitle">Visits</h3>
+      <div class="noprint" style="display:flex;gap:8px">
+        <button class="btn" id="xlsBtn">⬇ Excel</button>
+        <button class="btn" id="csvBtn">⬇ CSV</button>
+        <button class="btn" id="printBtn">🖨 Print report</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+    <div style="text-align:center;margin-top:10px"><button class="btn hidden" id="loadMore">Show more</button></div>
+  </div>
+</main>
+
+<div class="modal hidden" id="login">
+  <div class="box">
+    <h2>Visitor reports</h2>
+    <p style="color:var(--ink-2);margin:0 0 14px">Sign in with the admin key from the Apps Script set-up.</p>
+    <label for="lUrl">Web-app URL</label><input type="url" id="lUrl" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="lKey">Admin key</label><input type="password" id="lKey">
+    <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="lRemember" style="width:auto;min-height:0;margin:0"> Remember on this computer</label>
+    <div class="msg" id="lMsg"></div>
+    <div style="text-align:right;margin-top:10px"><button class="btn primary" id="lGo">Sign in</button></div>
+  </div>
+</div>
+<div id="tip" class="hidden"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fmtDur = m => m === '' || m == null || isNaN(m) ? '' : (m < 60 ? Math.round(m) + ' min' : Math.floor(m / 60) + 'h ' + pad(Math.round(m % 60)) + 'm');
+
+let auth = JSON.parse(localStorage.getItem('nisr_auth') || sessionStorage.getItem('nisr_auth') || 'null');
+let cfg = null, rows = [], view = [], shown = 200, sortKey = 'checkIn', sortAsc = false, autoT = null;
+
+async function api(action, params = {}) {
+  const q = new URLSearchParams(Object.assign({ action, key: auth.key }, params));
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch(auth.url + '?' + q, { signal: ctl.signal, cache: 'no-store' });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Server error'); return j;
+  } finally { clearTimeout(t); }
+}
+
+/* ── login ── */
+function showLogin(msg) { $('#lUrl').value = (auth && auth.url) || localStorage.getItem('nisr_url') || ''; $('#lKey').value = ''; $('#lMsg').textContent = msg || ''; $('#lMsg').className = 'msg bad'; $('#login').classList.remove('hidden'); }
+$('#lGo').onclick = async () => {
+  const url = $('#lUrl').value.trim(), key = $('#lKey').value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { $('#lMsg').textContent = 'Paste the Apps Script /exec URL'; return; }
+  auth = { url, key }; $('#lMsg').className = 'msg'; $('#lMsg').textContent = 'Checking…';
+  try {
+    const j = await api('config');
+    if (!j.admin) throw new Error('That is the gate key – reports need the admin key');
+    localStorage.setItem('nisr_url', url);
+    (($('#lRemember').checked) ? localStorage : sessionStorage).setItem('nisr_auth', JSON.stringify(auth));
+    $('#login').classList.add('hidden'); init(j.config);
+  } catch (e) { auth = null; $('#lMsg').className = 'msg bad'; $('#lMsg').textContent = e.message; }
+};
+$('#lKey').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lGo').click(); });
+$('#logoutBtn').onclick = () => { localStorage.removeItem('nisr_auth'); sessionStorage.removeItem('nisr_auth'); auth = null; rows = []; render(); showLogin(); };
+
+function init(c) {
+  cfg = c;
+  $('#campus').innerHTML = '<option value="">All campuses</option>' + c.campuses.map(x => `<option>${esc(x.name)}</option>`).join('');
+  $('#vtype').innerHTML = '<option value="">All types</option>' + c.visitorTypes.map(x => `<option>${esc(x)}</option>`).join('');
+  setRange('today'); load();
+}
+
+/* ── period ── */
+function setRange(r) {
+  const t = new Date(); let f = new Date(t), to = new Date(t);
+  if (r === 'yesterday') { f.setDate(t.getDate() - 1); to = new Date(f); }
+  if (r === 'week') f.setDate(t.getDate() - 6);
+  if (r === 'last30') f.setDate(t.getDate() - 29);
+  if (r === 'month') f = new Date(t.getFullYear(), t.getMonth(), 1);
+  $('#from').value = ymd(f); $('#to').value = ymd(to);
+  $$('#rangeSeg button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+}
+$('#rangeSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; setRange(b.dataset.r); load(); };
+['#from', '#to'].forEach(s => $(s).addEventListener('change', () => { $$('#rangeSeg button').forEach(b => b.classList.remove('on')); }));
+$('#loadBtn').onclick = load;
+['#campus', '#vtype', '#status'].forEach(s => $(s).addEventListener('change', () => { shown = 200; render(); }));
+$('#q').addEventListener('input', () => { shown = 200; render(); });
+
+async function load() {
+  if (!auth) return showLogin();
+  let from = $('#from').value, to = $('#to').value;
+  if (!from || !to) return;
+  if (to < from) { [from, to] = [to, from]; $('#from').value = from; $('#to').value = to; }
+  $('#status-line').textContent = 'Loading ' + from + (to !== from ? ' → ' + to : '') + '…';
+  try {
+    const j = await api('report', { from, to });   // all campuses; filtered here
+    rows = j.rows; shown = 200;
+    $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    $('#status-line').textContent = '';
+    render();
+  } catch (e) {
+    $('#status-line').textContent = '✗ ' + e.message;
+    if (/key/i.test(e.message)) showLogin(e.message);
+  }
+}
+$('#autoBtn').onclick = () => {
+  if (autoT) { clearInterval(autoT); autoT = null; $('#autoBtn').textContent = 'Auto-refresh: off'; }
+  else { autoT = setInterval(load, 120000); $('#autoBtn').textContent = 'Auto-refresh: 2 min'; load(); }
+};
+
+/* ── filtering ── */
+function filtered() {
+  const c = $('#campus').value, t = $('#vtype').value, s = $('#status').value, q = $('#q').value.trim().toLowerCase();
+  return rows.filter(r => (!c || r.campus === c) && (!t || r.visitorType === t) &&
+    (!s || (s === 'FLAG' ? !!r.flag : r.status === s)) &&
+    (!q || [r.visitorName, r.idNumber, r.mobile, r.badgeNo, r.hostName, r.company, r.vehiclePlate, r.purpose, r.department, r.guardIn]
+      .some(v => String(v || '').toLowerCase().includes(q))));
+}
+
+/* ── render ── */
+function render() {
+  view = filtered();
+  renderKpis(); renderCharts(); renderFrequent(); renderTable();
+}
+function renderKpis() {
+  const people = view.reduce((a, r) => a + 1 + (+r.companions || 0), 0);
+  const uniq = new Set(view.map(r => r.idNumber || r.mobile || r.visitorName)).size;
+  const inside = view.filter(r => r.status === 'IN').length;
+  const auto = view.filter(r => r.status === 'AUTO-OUT').length;
+  const flags = view.filter(r => r.flag).length;
+  const durs = view.filter(r => r.status === 'OUT' && r.durationMin !== '' && r.durationMin != null).map(r => +r.durationMin);
+  const avg = durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null;
+  const k = (v, l, cls) => `<div class="kpi ${cls || ''}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  $('#kpis').innerHTML = k(view.length, 'Visits') + k(people, 'People incl. companions') + k(uniq, 'Unique visitors') +
+    k(inside, 'On site now', inside ? 'warn' : '') + k(avg == null ? '–' : fmtDur(avg), 'Average stay') +
+    k(auto, 'Left without check-out', auto ? 'warn' : '') + k(flags, 'Watch-list matches', flags ? 'bad' : '');
+}
+function count(arr, fn) { const m = new Map(); arr.forEach(r => { const k = fn(r) || '—'; m.set(k, (m.get(k) || 0) + 1); }); return m; }
+function hbars(el, entries, total) {
+  if (!entries.length) { $(el).innerHTML = '<div class="empty">No data</div>'; return; }
+  const max = Math.max(...entries.map(e => e[1]));
+  $(el).innerHTML = '<div class="hbars">' + entries.map(([k, v]) =>
+    `<div class="hbar" data-tip="${esc(k)}: ${v} visit${v === 1 ? '' : 's'} (${total ? Math.round(v * 100 / total) : 0}%)">
+      <span class="lab" title="${esc(k)}">${esc(k)}</span><span class="trk"><div class="fill" style="width:${max ? v * 100 / max : 0}%"></div></span><span class="val">${v}</span></div>`).join('') + '</div>';
+}
+function columns(el, labels, values, tipFn, labelEvery) {
+  if (!values.some(v => v)) { $(el).innerHTML = '<div class="empty">No data</div>'; return; }
+  const max = Math.max(...values);
+  const showTop = values.length <= 16;
+  $(el).innerHTML = '<div class="cols">' + values.map((v, i) =>
+    `<div class="col" data-tip="${esc(tipFn(i, v))}">${showTop && v ? `<span class="top">${v}</span>` : ''}<div class="bar" style="height:${max ? v * 100 / max : 0}%"></div></div>`).join('') +
+    '</div><div class="xlabels">' + labels.map((l, i) => `<span>${i % labelEvery === 0 ? esc(l) : ''}</span>`).join('') + '</div>';
+}
+function renderCharts() {
+  const total = view.length;
+  const campusOrder = cfg ? cfg.campuses.map(c => c.name) : [];
+  const byCampus = count(view, r => r.campus);
+  hbars('#chCampus', campusOrder.map(c => [c, byCampus.get(c) || 0]).concat([...byCampus].filter(([k]) => !campusOrder.includes(k))), total);
+  hbars('#chType', [...count(view, r => r.visitorType)].sort((a, b) => b[1] - a[1]), total);
+  hbars('#chPurpose', [...count(view, r => r.purpose)].sort((a, b) => b[1] - a[1]).slice(0, 8), total);
+
+  // by hour 6:00–21:00
+  const hours = []; for (let h = 6; h <= 21; h++) hours.push(h);
+  const hc = hours.map(h => view.filter(r => r.checkInTime && +r.checkInTime.slice(0, 2) === h).length);
+  columns('#chHour', hours.map(h => pad(h)), hc, (i, v) => `${pad(hours[i])}:00–${pad(hours[i])}:59 · ${v} check-in${v === 1 ? '' : 's'}`, 2);
+
+  // per day across the range
+  const from = new Date($('#from').value + 'T00:00'), to = new Date($('#to').value + 'T00:00');
+  const days = []; for (let d = new Date(from); d <= to && days.length < 400; d.setDate(d.getDate() + 1)) days.push(ymd(d));
+  const dc = count(view, r => r.date);
+  $('#trendTitle').textContent = days.length > 1 ? 'Visits per day' : 'Visits per campus by status';
+  if (days.length > 1) {
+    columns('#chDay', days.map(d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })), days.map(d => dc.get(d) || 0),
+      (i, v) => `${new Date(days[i] + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' })} · ${v} visits`,
+      Math.ceil(days.length / 10));
+  } else {
+    const st = [['On site', view.filter(r => r.status === 'IN').length], ['Checked out', view.filter(r => r.status === 'OUT').length], ['Not checked out', view.filter(r => r.status === 'AUTO-OUT').length]];
+    hbars('#chDay', st, total);
+  }
+}
+function renderFrequent() {
+  const m = new Map();
+  view.forEach(r => { const k = r.idNumber || r.mobile; if (!k) return; const o = m.get(k) || { n: 0, name: r.visitorName, type: r.visitorType }; o.n++; m.set(k, o); });
+  const top = [...m.values()].filter(o => o.n > 1).sort((a, b) => b.n - a.n).slice(0, 8);
+  $('#frequent').innerHTML = top.length ? '<div class="hbars">' + top.map(o =>
+    `<div class="hbar" style="grid-template-columns:1fr 44px"><span class="lab"><b style="color:var(--ink)">${esc(o.name)}</b> · ${esc(o.type || '')}</span><span class="val">${o.n}×</span></div>`).join('') + '</div>'
+    : '<div class="empty">No repeat visitors in this period</div>';
+}
+
+const COLS = [
+  ['date', 'Date'], ['campus', 'Campus'], ['badgeNo', 'Badge'], ['visitorName', 'Name'], ['idNumber', 'ID'], ['mobile', 'Mobile'],
+  ['visitorType', 'Type'], ['company', 'Company / Student'], ['purpose', 'Purpose'], ['hostName', 'Meeting'], ['checkIn', 'In'],
+  ['checkOut', 'Out'], ['durationMin', 'Stay'], ['status', 'Status'], ['guardIn', 'Guard'], ['photoUrl', 'Photo'],
+];
+function renderTable() {
+  const sorted = view.slice().sort((a, b) => {
+    let x = a[sortKey], y = b[sortKey];
+    if (sortKey === 'durationMin') { x = x === '' ? -1 : +x; y = y === '' ? -1 : +y; return sortAsc ? x - y : y - x; }
+    x = String(x || ''); y = String(y || ''); return sortAsc ? x.localeCompare(y) : y.localeCompare(x);
+  });
+  $('#tblTitle').textContent = 'Visits (' + view.length + ')';
+  const st = r => (r.flag ? '<span class="tag bad" title="' + esc(r.flag) + '">Watch</span> ' : '') +
+    (r.status === 'IN' ? '<span class="tag warn">On site</span>' : r.status === 'AUTO-OUT' ? '<span class="tag warn">No check-out</span>' : '<span class="tag ok">Out</span>');
+  $('#tbl').innerHTML = '<thead><tr>' + COLS.map(([k, l]) => `<th data-k="${k}" class="${k === sortKey ? 'sorted' + (sortAsc ? ' asc' : '') : ''}">${l}</th>`).join('') + '</tr></thead><tbody>' +
+    (sorted.length ? sorted.slice(0, shown).map(r => `<tr>
+      <td>${esc(r.date)}</td><td>${esc(r.campus)}</td><td>${esc(r.badgeNo)}</td><td><b>${esc(r.visitorName)}</b>${r.companions ? ' +' + r.companions : ''}</td>
+      <td>${esc(r.idNumber)}</td><td>${esc(r.mobile)}</td><td>${esc(r.visitorType)}</td><td>${esc(r.company)}</td><td>${esc(r.purpose)}</td>
+      <td>${esc([r.hostName, r.department].filter(Boolean).join(' · '))}</td><td>${esc(r.checkInTime)}</td><td>${esc(r.checkOutTime)}</td>
+      <td class="num">${r.status === 'IN' && r.checkIn ? fmtDur((Date.now() - new Date(r.checkIn)) / 60000) : fmtDur(r.durationMin)}</td>
+      <td>${st(r)}</td><td>${esc(r.guardIn)}</td><td>${r.photoUrl ? `<a href="${esc(r.photoUrl)}" target="_blank" rel="noopener">View</a>` : ''}</td></tr>`).join('')
+      : `<tr><td colspan="${COLS.length}" class="empty">No visits match</td></tr>`) + '</tbody>';
+  $('#loadMore').classList.toggle('hidden', sorted.length <= shown);
+  $('#loadMore').textContent = 'Show more (' + (sorted.length - shown) + ' more)';
+}
+$('#tbl').onclick = e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; if (k === sortKey) sortAsc = !sortAsc; else { sortKey = k; sortAsc = k !== 'checkIn' && k !== 'date'; } renderTable(); };
+$('#loadMore').onclick = () => { shown += 300; renderTable(); };
+
+/* ── tooltips ── */
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.classList.add('hidden'); return; }
+  tip.textContent = t.dataset.tip; tip.classList.remove('hidden');
+  const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 34) + 'px';
+});
+
+/* ── export ── */
+function exportRows() {
+  return view.map(r => ({ Date: r.date, Campus: r.campus, Badge: r.badgeNo, Name: r.visitorName, 'ID type': r.idType, 'ID number': r.idNumber,
+    Mobile: r.mobile, Type: r.visitorType, 'Company / Student': r.company, Companions: +r.companions || 0, Vehicle: r.vehiclePlate,
+    Purpose: r.purpose, Meeting: r.hostName, Department: r.department, In: r.checkInTime, Out: r.checkOutTime,
+    Minutes: r.durationMin, Status: r.status, 'Guard in': r.guardIn, 'Guard out': r.guardOut, Gate: r.device, Flag: r.flag, Notes: r.notes, Photo: r.photoUrl }));
+}
+const fname = () => `NIS_Visitors_${$('#campus').value ? $('#campus').value.replace(/\W+/g, '_') + '_' : ''}${$('#from').value}${$('#to').value !== $('#from').value ? '_to_' + $('#to').value : ''}`;
+function csv() {
+  const data = exportRows(); const head = Object.keys(data[0] || { Date: '' });
+  const s = [head].concat(data.map(r => head.map(h => r[h]))).map(l => l.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + s], { type: 'text/csv' })); a.download = fname() + '.csv'; a.click();
+}
+$('#csvBtn').onclick = csv;
+$('#xlsBtn').onclick = () => {
+  const go = () => {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows()), 'Visits');
+    // summary sheet: campus × type
+    const types = cfg.visitorTypes, camps = cfg.campuses.map(c => c.name);
+    const sum = camps.map(c => { const o = { Campus: c, Total: view.filter(r => r.campus === c).length }; types.forEach(t => o[t] = view.filter(r => r.campus === c && r.visitorType === t).length); return o; });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sum), 'Summary');
+    XLSX.writeFile(wb, fname() + '.xlsx');
+  };
+  if (window.XLSX) return go();
+  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  s.onload = go; s.onerror = csv; document.head.appendChild(s);
+};
+$('#printBtn').onclick = () => { const s = shown; shown = 1e9; renderTable(); window.print(); shown = s; renderTable(); };
+
+/* ── boot ── */
+if (!auth) showLogin();
+else api('config').then(j => { if (!j.admin) throw new Error('Admin key required'); init(j.config); }).catch(e => showLogin(e.message));
+})();
+</script>
+</body>
+</html>

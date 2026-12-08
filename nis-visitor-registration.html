@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b3d5c">
+<title>NIS Visitor Registration</title>
+<style>
+  :root{
+    --navy:#0b3d5c; --navy-2:#0f4f76; --ink:#18212b; --ink-2:#5b6773; --line:#dfe5ea;
+    --bg:#f3f6f8; --card:#fff; --accent:#0e7c86; --accent-ink:#fff;
+    --ok:#15803d; --ok-bg:#e8f6ec; --warn:#b45309; --warn-bg:#fdf3e2; --bad:#b91c1c; --bad-bg:#fdecec;
+    --r:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .hidden{display:none!important}
+
+  /* header */
+  header{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  .logo{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px;flex:none}
+  .brand h1{font-size:16px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand small{display:block;opacity:.8;font-size:12px}
+  .hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;white-space:nowrap}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:#4ade80}
+  .pill.offline .dot{background:#fbbf24}
+  .pill.err .dot{background:#f87171}
+  button.pill:hover{background:rgba(255,255,255,.2)}
+  #clock{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* tabs */
+  nav{display:flex;gap:4px;padding:10px 16px 0;max-width:1180px;margin:0 auto}
+  nav button{border:0;background:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;color:var(--ink-2);border-bottom:3px solid transparent}
+  nav button.on{color:var(--navy);border-bottom-color:var(--navy);background:var(--card)}
+  .count{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px;margin-left:4px;text-align:center}
+  main{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+  nav + main .card:first-child{border-top-left-radius:0}
+
+  /* form */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  .grid .full{grid-column:1/-1}
+  label.mob-label{margin-top:46px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr} label.mob-label{margin-top:0}}
+  fieldset{border:0;padding:0;margin:0 0 18px}
+  legend{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);font-weight:700;margin-bottom:10px}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
+  label .req{color:var(--bad)}
+  .hint{font-size:12.5px;color:var(--ink-2);margin-top:4px;min-height:1em}
+  .hint.bad{color:var(--bad)} .hint.ok{color:var(--ok)}
+  input[type=text],input[type=tel],input[type=url],input[type=password],input[type=search],input[type=number],select,textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;min-height:46px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,124,134,.15)}
+  input.invalid{border-color:var(--bad)}
+  textarea{min-height:46px;resize:vertical}
+  .row{display:flex;gap:8px;align-items:stretch}
+  .row > input{flex:1}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+  .seg button{border:0;background:#fff;padding:8px 14px;font-weight:600;color:var(--ink-2)}
+  .seg button.on{background:var(--navy);color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500}
+  .chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:max-content}
+  .stepper button{border:0;background:#f4f6f8;width:46px;height:46px;font-size:20px;font-weight:700}
+  .stepper input{border:0;width:60px;text-align:center;min-height:46px;box-shadow:none!important}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:600;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+  .btn:hover{background:#f6f8fa}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.danger{color:var(--bad);border-color:#f3c4c4}
+  .btn.big{min-height:56px;font-size:17px;padding:12px 28px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+  .photo-box{display:flex;gap:14px;align-items:center}
+  .photo-box .thumb{width:96px;height:96px;border-radius:10px;border:1px dashed #b9c4cd;background:#f7f9fa center/cover no-repeat;display:grid;place-items:center;color:var(--ink-2);font-size:12px;flex:none}
+  .consent{display:flex;gap:10px;align-items:flex-start;background:#f6f8fa;border-radius:10px;padding:12px;font-size:13.5px;color:var(--ink-2)}
+  .consent input{width:20px;height:20px;margin-top:1px;flex:none}
+  .banner{border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start}
+  .banner.info{background:#e8f1f8;color:#0b3d5c}
+  .banner.bad{background:var(--bad-bg);color:var(--bad);font-weight:600}
+  .banner.warn{background:var(--warn-bg);color:var(--warn)}
+
+  /* on-site list */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar input[type=search]{flex:1;min-width:220px}
+  .visits{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .visit{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:12px;background:#fff}
+  .visit.over{border-color:#f1c27d;background:#fffaf1}
+  .visit.flag{border-color:#f0a3a3;background:#fff6f6}
+  .visit .av{width:52px;height:52px;border-radius:10px;background:#e5edf3 center/cover no-repeat;display:grid;place-items:center;font-weight:700;color:var(--navy);flex:none}
+  .visit .info{flex:1;min-width:0}
+  .visit .nm{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .visit .meta{font-size:13px;color:var(--ink-2)}
+  .visit .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:2px 7px;background:#eef2f5;color:var(--ink-2);font-weight:600}
+  .tag.warn{background:var(--warn-bg);color:var(--warn)}
+  .tag.bad{background:var(--bad-bg);color:var(--bad)}
+  .tag.ok{background:var(--ok-bg);color:var(--ok)}
+  .tag.pend{background:#eef0ff;color:#3b42a8}
+  .empty{text-align:center;color:var(--ink-2);padding:40px 10px}
+
+  /* today table */
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .stat{background:#f6f8fa;border-radius:10px;padding:10px 14px;min-width:120px}
+  .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12.5px;color:var(--ink-2)}
+  .tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:#f6f8fa;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);position:sticky;top:0}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+
+  /* modals */
+  .modal{position:fixed;inset:0;background:rgba(10,20,30,.55);display:grid;place-items:center;z-index:50;padding:16px}
+  .modal .box{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+  .modal h2{margin:0 0 6px;font-size:20px}
+  .modal p.sub{margin:0 0 16px;color:var(--ink-2)}
+  .modal .box.wide{max-width:680px}
+  video,canvas.preview{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:contain}
+  .badge-big{font-size:34px;font-weight:800;letter-spacing:1px;color:var(--navy);text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+  .success-ico{width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 8px;font-size:30px}
+  .alert-ico{width:56px;height:56px;border-radius:50%;background:var(--bad-bg);color:var(--bad);display:grid;place-items:center;margin:0 auto 8px;font-size:30px;font-weight:800}
+
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#18212b;color:#fff;padding:11px 18px;border-radius:10px;z-index:60;font-size:14px;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  #toast.bad{background:var(--bad)}
+
+  /* printable pass (80 mm receipt or A6) */
+  #printArea{display:none}
+  @media print{
+    @page{size:80mm auto;margin:3mm}
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{display:block;position:absolute;left:0;top:0;width:74mm;font-family:Arial,sans-serif;color:#000}
+  }
+  .pass{border:2px solid #000;border-radius:8px;padding:8px;text-align:center}
+  .pass .sch{font-weight:700;font-size:12px}
+  .pass .cmp{font-size:11px}
+  .pass .v{font-size:26px;font-weight:900;letter-spacing:3px;background:#000;color:#fff;margin:6px 0;padding:2px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pass .nm{font-size:16px;font-weight:700;margin:4px 0}
+  .pass .ln{font-size:11.5px;margin:2px 0}
+  .pass .bn{font-size:18px;font-weight:800;margin:4px 0}
+  .pass img.ph{width:28mm;height:28mm;object-fit:cover;border-radius:4px}
+  .pass .qr svg{width:26mm;height:26mm}
+  .pass .ft{font-size:10px;margin-top:4px;border-top:1px dashed #000;padding-top:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">NIS</div>
+    <div style="min-width:0">
+      <h1 id="schoolName">Noble International School</h1>
+      <small>Visitor Registration · <span id="campusName">—</span></small>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="pill"><span id="clock">--:--</span></span>
+    <button class="pill" id="netPill" title="Sync status"><span class="dot"></span><span id="netText">Connecting…</span></button>
+    <button class="pill" id="guardPill" title="Change guard on duty">👮 <span id="guardName">Guard</span></button>
+    <button class="pill" id="settingsBtn" title="Device settings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="in" class="on">Check in</button>
+  <button data-tab="site">On site <span class="count" id="siteCount">0</span></button>
+  <button data-tab="log">Today's log</button>
+</nav>
+
+<main>
+  <!-- CHECK IN -->
+  <section id="tab-in" class="card">
+    <div id="lookupBanner" class="banner info hidden"></div>
+    <form id="inForm" autocomplete="off" novalidate>
+      <fieldset>
+        <legend>Identification</legend>
+        <div class="grid">
+          <div>
+            <div class="seg" id="idTypeSeg">
+              <button type="button" data-v="QID" class="on">QID</button>
+              <button type="button" data-v="Passport">Passport</button>
+              <button type="button" data-v="Other">Other ID</button>
+            </div>
+            <label for="idNumber">ID number <span class="req">*</span></label>
+            <div class="row">
+              <input type="text" id="idNumber" inputmode="numeric" maxlength="20" placeholder="11-digit QID">
+              <button type="button" class="btn" id="scanBtn" title="Read the QID card with the camera">📷 Scan</button>
+            </div>
+            <div class="hint" id="idHint"></div>
+          </div>
+          <div>
+            <label for="mobile" class="mob-label">Mobile number <span class="req">*</span></label>
+            <input type="tel" id="mobile" inputmode="tel" maxlength="18" placeholder="5555 1234 or +91…">
+            <div class="hint" id="mobHint"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Visitor</legend>
+        <div class="grid">
+          <div>
+            <label for="visitorName">Full name <span class="req">*</span></label>
+            <input type="text" id="visitorName" maxlength="80" autocapitalize="words">
+          </div>
+          <div>
+            <label for="company" id="companyLabel">Company / organisation</label>
+            <input type="text" id="company" maxlength="100">
+          </div>
+          <div class="full">
+            <label>Visitor type <span class="req">*</span></label>
+            <div class="chips" id="typeChips"></div>
+          </div>
+          <div>
+            <label>Accompanying persons</label>
+            <div class="stepper">
+              <button type="button" data-step="-1" aria-label="Fewer">−</button>
+              <input type="number" id="companions" value="0" min="0" max="50" inputmode="numeric">
+              <button type="button" data-step="1" aria-label="More">+</button>
+            </div>
+          </div>
+          <div>
+            <label for="vehiclePlate">Vehicle plate (if parked inside)</label>
+            <input type="text" id="vehiclePlate" maxlength="20" style="text-transform:uppercase">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Visit</legend>
+        <div class="grid">
+          <div>
+            <label for="purpose">Purpose <span class="req">*</span></label>
+            <select id="purpose"></select>
+          </div>
+          <div>
+            <label for="department">Department</label>
+            <input type="text" id="department" list="deptList" maxlength="60">
+            <datalist id="deptList"></datalist>
+          </div>
+          <div>
+            <label for="hostName">Person to meet</label>
+            <input type="text" id="hostName" maxlength="80">
+          </div>
+          <div>
+            <label for="notes">Notes</label>
+            <input type="text" id="notes" maxlength="300" placeholder="Items carried, appointment ref…">
+          </div>
+          <div class="full">
+            <label>Visitor photo <span class="req hidden" id="photoReq">*</span></label>
+            <div class="photo-box">
+              <div class="thumb" id="photoThumb">No photo</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn" id="photoBtn">📸 Take photo</button>
+                <button type="button" class="btn hidden" id="photoClear">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div class="full">
+            <label class="consent"><input type="checkbox" id="consent"><span id="privacyText">Visitor has been informed that their details are recorded for campus safety.</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn" id="resetBtn">Clear form</button>
+        <button type="submit" class="btn primary big" id="submitBtn">✔ Check in visitor</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ON SITE -->
+  <section id="tab-site" class="card hidden">
+    <div class="toolbar">
+      <input type="search" id="siteSearch" placeholder="Search name, QID, mobile, badge… (scan pass QR + Enter to check out)">
+      <button class="btn" id="refreshBtn">↻ Refresh</button>
+    </div>
+    <div class="visits" id="visitList"></div>
+  </section>
+
+  <!-- TODAY -->
+  <section id="tab-log" class="card hidden">
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <input type="search" id="logSearch" placeholder="Filter today's log…">
+      <button class="btn" id="xlsBtn">⬇ Download Excel</button>
+      <button class="btn" id="printLogBtn">🖨 Print</button>
+    </div>
+    <div class="tbl-wrap"><table id="logTable"></table></div>
+  </section>
+</main>
+
+<!-- SETUP / SETTINGS -->
+<div class="modal hidden" id="setupModal">
+  <div class="box">
+    <h2>Gate device setup</h2>
+    <p class="sub">One-time setup for this tablet/PC. Ask IT for the web-app URL and gate key.</p>
+    <div style="display:grid;gap:12px">
+      <div><label for="sUrl">Web-app URL</label><input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div><label for="sKey">Gate key</label><input type="password" id="sKey"></div>
+      <div><button class="btn navy" id="sTest" type="button">Connect &amp; load campuses</button> <span class="hint" id="sTestMsg"></span></div>
+      <div><label for="sCampus">This gate's campus</label><select id="sCampus" disabled><option>Connect first</option></select></div>
+      <div><label for="sDevice">Gate / device name</label><input type="text" id="sDevice" placeholder="e.g. Main gate tablet"></div>
+      <div><label for="sPin">Settings PIN (stops guards changing the campus)</label><input type="password" id="sPin" inputmode="numeric" maxlength="8" placeholder="4–8 digits"></div>
+    </div>
+    <div class="actions">
+      <button class="btn hidden" id="sCancel" type="button">Cancel</button>
+      <button class="btn primary" id="sSave" type="button" disabled>Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="pinModal">
+  <div class="box" style="max-width:360px">
+    <h2>Settings PIN</h2>
+    <p class="sub">Enter the PIN to change device settings.</p>
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="8">
+    <div class="hint bad" id="pinMsg"></div>
+    <div class="actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="pinOk">Unlock</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="guardModal">
+  <div class="box" style="max-width:400px">
+    <h2>Guard on duty</h2>
+    <p class="sub">Your name is saved with every check-in and check-out.</p>
+    <input type="text" id="guardInput" maxlength="60" placeholder="Your name">
+    <div class="actions"><button class="btn primary" id="guardOk">Start shift</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="camModal">
+  <div class="box wide">
+    <h2 id="camTitle">Camera</h2>
+    <p class="sub" id="camSub"></p>
+    <video id="camVideo" playsinline autoplay muted></video>
+    <canvas id="camCanvas" class="preview hidden"></canvas>
+    <div class="hint" id="camMsg"></div>
+    <div class="actions">
+      <select id="camSelect" class="hidden" style="width:auto;margin-right:auto"></select>
+      <button class="btn" id="camCancel">Cancel</button>
+      <button class="btn primary" id="camShot">Capture</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="doneModal">
+  <div class="box" style="text-align:center;max-width:420px">
+    <div id="doneIco" class="success-ico">✓</div>
+    <h2 id="doneTitle">Checked in</h2>
+    <p class="sub" id="doneSub"></p>
+    <div class="badge-big" id="doneBadge"></div>
+    <div class="hint" id="doneNote"></div>
+    <div class="actions" style="justify-content:center">
+      <button class="btn" id="donePrint">🖨 Print pass</button>
+      <button class="btn primary" id="doneOk">Next visitor</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="confirmModal">
+  <div class="box" style="max-width:420px">
+    <h2 id="cfTitle">Confirm</h2>
+    <p class="sub" id="cfText"></p>
+    <div class="actions"><button class="btn" id="cfNo">Cancel</button><button class="btn primary" id="cfYes">Confirm</button></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<div id="printArea"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ───────────── storage & state ───────────── */
+const KEYS = { dev: 'nisv_device', cfg: 'nisv_server_cfg', queue: 'nisv_queue', recs: 'nisv_records', seq: 'nisv_local_seq' };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('storage', e); } },
+};
+const DEFAULT_CFG = {
+  schoolName: 'Noble International School', campuses: [],
+  visitorTypes: ['Parent / Guardian', 'Vendor / Supplier', 'Contractor / Maintenance', 'Government / Inspection', 'Job Candidate', 'Delivery / Courier', 'Guest', 'Other'],
+  purposes: ['Meeting', 'Student pick-up', 'Fee payment', 'Admission enquiry', 'Interview', 'Delivery', 'Maintenance / Repair', 'Inspection', 'Event', 'Other'],
+  departments: [], overstayHours: 3, requirePhoto: false, savePhotos: true, privacyNotice: '',
+};
+let dev = store.get(KEYS.dev, null);              // {url,key,campus,campusCode,device,pin,guard}
+let cfg = Object.assign({}, DEFAULT_CFG, store.get(KEYS.cfg, {}));
+let queue = store.get(KEYS.queue, []);            // pending writes
+let records = store.get(KEYS.recs, { date: '', list: [] });
+let online = navigator.onLine, lastError = '';
+let form = { idType: 'QID', visitorType: '', photo: '' };
+let lookupFlag = '';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+
+/* ───────────── validation ───────────── */
+function checkQID(v) {
+  const d = v.replace(/\D/g, '');
+  if (d.length !== 11) return { ok: false, msg: 'QID must be 11 digits (' + d.length + ' entered)' };
+  if (!/^[23]/.test(d)) return { ok: false, msg: 'QID should start with 2 or 3' };
+  const yy = +d.slice(1, 3), born = (d[0] === '2' ? 1900 : 2000) + yy;
+  if (born > new Date().getFullYear()) return { ok: false, msg: 'QID birth year looks wrong' };
+  return { ok: true, value: d, msg: 'Valid QID · born ' + born };
+}
+function checkId(type, v) {
+  v = v.trim();
+  if (!v) return { ok: false, msg: 'ID number is required' };
+  if (type === 'QID') return checkQID(v);
+  if (type === 'Passport') {
+    const p = v.replace(/\s/g, '').toUpperCase();
+    return /^[A-Z0-9]{6,12}$/.test(p) ? { ok: true, value: p, msg: '' } : { ok: false, msg: 'Passport: 6–12 letters/digits' };
+  }
+  return v.length >= 3 ? { ok: true, value: v.toUpperCase(), msg: '' } : { ok: false, msg: 'Too short' };
+}
+function checkMobile(v) {
+  const raw = v.trim();
+  if (!raw) return { ok: false, msg: 'Mobile is required' };
+  let d = raw.replace(/[^\d+]/g, '');
+  if (d.startsWith('00')) d = '+' + d.slice(2);
+  if (d.startsWith('+974')) d = d.slice(4);
+  else if (d.startsWith('974') && d.length === 11) d = d.slice(3);
+  if (!d.startsWith('+')) {
+    if (/^[3567]\d{7}$/.test(d)) return { ok: true, value: '+974 ' + d, msg: 'Qatar mobile' };
+    return { ok: false, msg: 'Qatar mobiles are 8 digits starting 3, 5, 6 or 7. Use + for foreign numbers.' };
+  }
+  return /^\+\d{7,15}$/.test(d) ? { ok: true, value: d, msg: 'International number' } : { ok: false, msg: 'Check the number' };
+}
+
+/* ───────────── API ───────────── */
+async function api(action, payload = {}, method = 'GET', timeoutMs = 25000) {
+  if (!dev || !dev.url) throw new Error('Device not set up');
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    let res;
+    if (method === 'GET') {
+      const q = new URLSearchParams(Object.assign({ action, key: dev.key }, payload));
+      res = await fetch(dev.url + (dev.url.includes('?') ? '&' : '?') + q, { signal: ctl.signal, cache: 'no-store' });
+    } else {
+      // text/plain avoids a CORS pre-flight, which Apps Script cannot answer
+      res = await fetch(dev.url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, key: dev.key, data: payload }) });
+    }
+    const j = await res.json();
+    if (!j.ok) { const e = new Error(j.error || 'Server error'); e.server = true; throw e; }
+    return j;
+  } finally { clearTimeout(t); }
+}
+
+/* ───────────── records (local mirror of today's campus log) ───────────── */
+function saveRecords() { store.set(KEYS.recs, records); }
+function ensureDay() { if (records.date !== todayStr()) { records = { date: todayStr(), list: records.list.filter(r => r.status === 'IN') }; saveRecords(); } }
+function sameRec(a, b) { return (a.clientId && b.clientId && a.clientId === b.clientId) || (a.visitId && b.visitId && a.visitId === b.visitId); }
+function upsert(rec) {
+  const i = records.list.findIndex(r => sameRec(r, rec));
+  if (i > -1) records.list[i] = Object.assign({}, records.list[i], rec); else records.list.push(rec);
+}
+function saveQueue() { store.set(KEYS.queue, queue); updateNet(); }
+
+async function refresh(silent) {
+  if (!dev) return;
+  await flush();
+  try {
+    const [a, t] = await Promise.all([api('active', { campus: dev.campus }), api('today', { campus: dev.campus })]);
+    const map = new Map();
+    t.rows.concat(a.rows).forEach(r => map.set(r.visitId, r));
+    const server = Array.from(map.values());
+    // keep local records the server doesn't know about yet (still queued)
+    const pendingIds = new Set(queue.map(q => q.data.clientId));
+    const local = records.list.filter(r => r.pending && pendingIds.has(r.clientId));
+    // keep device-only fields (photo thumbnail, offline pass no.) on records the server returned
+    server.forEach(r => { const o = records.list.find(x => sameRec(x, r)); if (o) { r.photoLocal = o.photoLocal; r.tempBadge = o.tempBadge; } });
+    records = { date: todayStr(), list: server.concat(local) };
+    // re-apply queued check-outs
+    queue.filter(q => q.type === 'checkout').forEach(q => {
+      const r = records.list.find(x => (q.data.visitId && x.visitId === q.data.visitId) || (q.data.clientId && x.clientId === q.data.clientId));
+      if (r) Object.assign(r, { status: 'OUT', checkOutTime: hhmm(new Date(q.data.clientTime)), pendingOut: true });
+    });
+    saveRecords(); setOnline(true);
+  } catch (e) {
+    if (!e.server) setOnline(false); else { lastError = e.message; updateNet(); }
+    if (!silent) toast(e.server ? e.message : 'Offline – showing saved data', true);
+  }
+  renderSite(); renderLog();
+}
+
+/* ───────────── offline queue ───────────── */
+let flushing = false;
+async function flush() {
+  if (flushing || !queue.length || !dev) return;
+  flushing = true;
+  try {
+    while (queue.length) {
+      const item = queue[0];
+      try {
+        const res = await api(item.type, item.data, 'POST');
+        if (item.type === 'checkin' && res.record) {
+          upsert(Object.assign({}, res.record, { pending: false }));
+          if (res.flag && !item.flagShown) showFlagAlert(res.record.visitorName, res.flag);
+        }
+        if (item.type === 'checkout' && res.record) upsert(Object.assign({}, res.record, { pendingOut: false }));
+        queue.shift(); saveQueue(); setOnline(true);
+      } catch (e) {
+        if (e.server) {           // rejected by server – don't block the queue forever
+          console.warn('Dropped queue item', item, e.message);
+          toast('Not saved: ' + e.message, true);
+          queue.shift(); saveQueue();
+        } else { setOnline(false); break; }
+      }
+    }
+  } finally { flushing = false; saveRecords(); renderSite(); renderLog(); }
+}
+
+/* ───────────── status UI ───────────── */
+function setOnline(v) { online = v; if (v) lastError = ''; updateNet(); }
+function updateNet() {
+  const p = $('#netPill');
+  p.classList.toggle('offline', !online);
+  p.classList.toggle('err', !!lastError);
+  $('#netText').textContent = lastError ? 'Error' : (online ? (queue.length ? 'Syncing ' + queue.length : 'Online') : 'Offline' + (queue.length ? ' · ' + queue.length + ' to sync' : ''));
+  p.title = lastError || (queue.length ? queue.length + ' record(s) waiting to upload' : 'All records saved to the central register');
+}
+let toastT;
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = bad ? 'bad' : ''; clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.add('hidden'), 3800);
+}
+function open(id) { $('#' + id).classList.remove('hidden'); }
+function close(id) { $('#' + id).classList.add('hidden'); }
+function confirmBox(title, text, yesLabel) {
+  return new Promise(res => {
+    $('#cfTitle').textContent = title; $('#cfText').innerHTML = text; $('#cfYes').textContent = yesLabel || 'Confirm';
+    open('confirmModal');
+    const done = v => { close('confirmModal'); $('#cfYes').onclick = $('#cfNo').onclick = null; res(v); };
+    $('#cfYes').onclick = () => done(true); $('#cfNo').onclick = () => done(false);
+  });
+}
+
+/* ───────────── apply server config to UI ───────────── */
+function applyCfg() {
+  $('#schoolName').textContent = cfg.schoolName || 'Noble International School';
+  $('#campusName').textContent = dev ? dev.campus : '—';
+  $('#guardName').textContent = (dev && dev.guard) || 'Guard';
+  $('#typeChips').innerHTML = cfg.visitorTypes.map(t => `<button type="button" data-v="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#purpose').innerHTML = '<option value="">Select…</option>' + cfg.purposes.map(p => `<option>${esc(p)}</option>`).join('');
+  $('#deptList').innerHTML = cfg.departments.map(d => `<option value="${esc(d)}">`).join('');
+  if (cfg.privacyNotice) $('#privacyText').textContent = 'Visitor informed: ' + cfg.privacyNotice;
+  $('#photoReq').classList.toggle('hidden', !cfg.requirePhoto);
+}
+
+/* ───────────── setup flow ───────────── */
+function openSetup(first) {
+  $('#sUrl').value = dev ? dev.url : ''; $('#sKey').value = dev ? dev.key : '';
+  $('#sDevice').value = dev ? dev.device : ''; $('#sPin').value = dev ? dev.pin || '' : '';
+  $('#sCancel').classList.toggle('hidden', !!first);
+  if (dev && cfg.campuses.length) fillCampuses(dev.campus); else { $('#sCampus').disabled = true; $('#sSave').disabled = true; }
+  open('setupModal');
+}
+function fillCampuses(sel) {
+  $('#sCampus').innerHTML = cfg.campuses.map(c => `<option value="${esc(c.name)}" ${c.name === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  $('#sCampus').disabled = false; $('#sSave').disabled = false;
+}
+$('#sTest').onclick = async () => {
+  const url = $('#sUrl').value.trim(), key = $('#sKey').value.trim();
+  const msg = $('#sTestMsg');
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { msg.className = 'hint bad'; msg.textContent = 'Paste the Apps Script /exec URL'; return; }
+  msg.className = 'hint'; msg.textContent = 'Connecting…';
+  const prev = dev; dev = Object.assign({}, dev || {}, { url, key });
+  try {
+    const j = await api('config');
+    cfg = Object.assign({}, DEFAULT_CFG, j.config); store.set(KEYS.cfg, cfg);
+    fillCampuses(prev && prev.campus);
+    msg.className = 'hint ok'; msg.textContent = '✓ Connected – ' + cfg.campuses.length + ' campuses';
+  } catch (e) {
+    dev = prev; msg.className = 'hint bad'; msg.textContent = '✗ ' + e.message;
+  }
+};
+$('#sSave').onclick = () => {
+  const pin = $('#sPin').value.trim();
+  if (pin && !/^\d{4,8}$/.test(pin)) { toast('PIN must be 4–8 digits', true); return; }
+  const campus = $('#sCampus').value;
+  const c = cfg.campuses.find(x => x.name === campus) || {};
+  const campusChanged = !dev || dev.campus !== campus;
+  dev = { url: $('#sUrl').value.trim(), key: $('#sKey').value.trim(), campus, campusCode: c.code || '',
+    device: $('#sDevice').value.trim() || 'Gate', pin, guard: dev ? dev.guard : '' };
+  store.set(KEYS.dev, dev);
+  if (campusChanged) { records = { date: todayStr(), list: [] }; saveRecords(); }
+  close('setupModal'); applyCfg(); refresh(true);
+  if (!dev.guard) askGuard();
+};
+$('#sCancel').onclick = () => close('setupModal');
+$('#settingsBtn').onclick = () => {
+  if (dev && dev.pin) { $('#pinInput').value = ''; $('#pinMsg').textContent = ''; open('pinModal'); setTimeout(() => $('#pinInput').focus(), 50); }
+  else openSetup(!dev);
+};
+$('#pinOk').onclick = () => {
+  if ($('#pinInput').value === dev.pin) { close('pinModal'); openSetup(false); }
+  else $('#pinMsg').textContent = 'Wrong PIN';
+};
+$('#pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#pinOk').click(); });
+$$('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.add('hidden'));
+
+function askGuard() { $('#guardInput').value = (dev && dev.guard) || ''; open('guardModal'); setTimeout(() => $('#guardInput').focus(), 50); }
+$('#guardPill').onclick = askGuard;
+$('#guardOk').onclick = () => {
+  const g = $('#guardInput').value.trim();
+  if (g.length < 2) { toast('Enter your name', true); return; }
+  dev.guard = g; store.set(KEYS.dev, dev); $('#guardName').textContent = g; close('guardModal');
+};
+$('#guardInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#guardOk').click(); });
+
+/* ───────────── tabs ───────────── */
+$$('nav button').forEach(b => b.onclick = () => {
+  $$('nav button').forEach(x => x.classList.toggle('on', x === b));
+  ['in', 'site', 'log'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+  if (b.dataset.tab !== 'in') refresh(true);
+  if (b.dataset.tab === 'site') setTimeout(() => $('#siteSearch').focus(), 50);
+});
+
+/* ───────────── check-in form ───────────── */
+$('#idTypeSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  form.idType = b.dataset.v;
+  $$('#idTypeSeg button').forEach(x => x.classList.toggle('on', x === b));
+  $('#idNumber').placeholder = form.idType === 'QID' ? '11-digit QID' : form.idType === 'Passport' ? 'Passport number' : 'ID / licence number';
+  $('#idNumber').inputMode = form.idType === 'QID' ? 'numeric' : 'text';
+  $('#scanBtn').classList.toggle('hidden', form.idType !== 'QID');
+  validateId();
+};
+$('#typeChips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  form.visitorType = b.dataset.v;
+  $$('#typeChips button').forEach(x => x.classList.toggle('on', x === b));
+  const parent = /parent|guardian/i.test(form.visitorType);
+  $('#companyLabel').textContent = parent ? 'Student name & class' : 'Company / organisation';
+  $('#company').placeholder = parent ? 'e.g. Aisha – Grade 4B' : '';
+  const map = { 'Job Candidate': 'Interview', 'Delivery / Courier': 'Delivery', 'Contractor / Maintenance': 'Maintenance / Repair', 'Government / Inspection': 'Inspection' };
+  if (!$('#purpose').value && map[form.visitorType]) $('#purpose').value = map[form.visitorType];
+};
+$$('.stepper button').forEach(b => b.onclick = () => {
+  const i = $('#companions'); i.value = Math.max(0, Math.min(50, (+i.value || 0) + (+b.dataset.step)));
+});
+
+function validateId() {
+  const r = checkId(form.idType, $('#idNumber').value);
+  const h = $('#idHint');
+  if (!$('#idNumber').value.trim()) { h.textContent = ''; h.className = 'hint'; $('#idNumber').classList.remove('invalid'); return r; }
+  h.textContent = r.msg; h.className = 'hint ' + (r.ok ? 'ok' : 'bad');
+  $('#idNumber').classList.toggle('invalid', !r.ok);
+  return r;
+}
+function validateMob() {
+  const r = checkMobile($('#mobile').value), h = $('#mobHint');
+  if (!$('#mobile').value.trim()) { h.textContent = ''; h.className = 'hint'; $('#mobile').classList.remove('invalid'); return r; }
+  h.textContent = r.ok ? r.msg : r.msg; h.className = 'hint ' + (r.ok ? 'ok' : 'bad');
+  $('#mobile').classList.toggle('invalid', !r.ok);
+  return r;
+}
+$('#idNumber').addEventListener('input', () => {
+  if (form.idType === 'QID') { const d = $('#idNumber').value.replace(/\D/g, '').slice(0, 11); if (d !== $('#idNumber').value) $('#idNumber').value = d; }
+  const r = validateId();
+  if (r.ok && form.idType === 'QID') doLookup();
+});
+$('#idNumber').addEventListener('blur', () => { if (validateId().ok) doLookup(); });
+$('#mobile').addEventListener('input', validateMob);
+$('#mobile').addEventListener('blur', () => { const r = validateMob(); if (r.ok && !$('#idNumber').value.trim()) doLookup(); });
+
+let lastLookup = '';
+async function doLookup() {
+  const id = checkId(form.idType, $('#idNumber').value), mob = checkMobile($('#mobile').value);
+  const params = {};
+  if (id.ok) params.idNumber = id.value; else if (mob.ok) params.mobile = mob.value; else return;
+  const sig = JSON.stringify(params); if (sig === lastLookup) return; lastLookup = sig;
+  const ban = $('#lookupBanner');
+  // already inside?
+  const inside = records.list.find(r => r.status === 'IN' && ((params.idNumber && r.idNumber === params.idNumber) || (params.mobile && r.mobile === params.mobile)));
+  if (inside) { ban.className = 'banner warn'; ban.innerHTML = '⚠ <span><b>' + esc(inside.visitorName) + '</b> is already on site (checked in ' + esc(inside.checkInTime) + ', badge ' + esc(inside.badgeNo || 'pending') + '). Check them out first if they left.</span>'; }
+  try {
+    const j = await api('lookup', params, 'GET', 12000);
+    lookupFlag = j.flag || '';
+    if (j.flag) {
+      ban.className = 'banner bad';
+      ban.innerHTML = '⛔ <span>WATCH-LIST: ' + esc(j.flag) + '<br>Do not admit without approval from the administration.</span>';
+    } else if (j.found && !inside) {
+      const v = j.visitor;
+      const fill = (sel, val) => { if (val && !$(sel).value.trim()) $(sel).value = val; };
+      fill('#visitorName', v.visitorName); fill('#mobile', v.mobile); fill('#company', v.company); fill('#vehiclePlate', v.vehiclePlate);
+      if (!form.visitorType && v.visitorType) { const b = $$('#typeChips button').find(x => x.dataset.v === v.visitorType); if (b) b.click(); }
+      if (!$('#idNumber').value.trim() && v.idNumber) { $('#idNumber').value = v.idNumber; validateId(); }
+      validateMob();
+      ban.className = 'banner info';
+      ban.innerHTML = '↺ <span>Returning visitor – ' + j.visits + ' previous visit' + (j.visits > 1 ? 's' : '') + ', last on ' + esc(v.lastVisit) + ' at ' + esc(v.lastCampus) + (v.lastHost ? ' (met ' + esc(v.lastHost) + ')' : '') + '. Details filled in – please confirm.</span>';
+    } else if (!inside) ban.className = 'banner hidden';
+  } catch (e) { if (!inside) ban.className = 'banner hidden'; }
+}
+
+function resetForm() {
+  $('#inForm').reset();
+  form = { idType: form.idType, visitorType: '', photo: '' };
+  lookupFlag = ''; lastLookup = '';
+  $$('#typeChips button').forEach(x => x.classList.remove('on'));
+  $('#companyLabel').textContent = 'Company / organisation'; $('#company').placeholder = '';
+  $('#companions').value = 0;
+  setPhoto('');
+  ['#idHint', '#mobHint'].forEach(s => { $(s).textContent = ''; $(s).className = 'hint'; });
+  $$('.invalid').forEach(x => x.classList.remove('invalid'));
+  $('#lookupBanner').className = 'banner hidden';
+  $('#idNumber').focus();
+}
+$('#resetBtn').onclick = resetForm;
+
+$('#inForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!dev) { openSetup(true); return; }
+  if (!dev.guard) { askGuard(); return; }
+  const id = validateId(), mob = validateMob();
+  const name = $('#visitorName').value.trim().replace(/\s+/g, ' ');
+  const errs = [];
+  if (!id.ok) errs.push(id.msg || 'ID number');
+  if (!mob.ok) errs.push(mob.msg || 'Mobile');
+  if (name.length < 3) { errs.push('Full name'); $('#visitorName').classList.add('invalid'); } else $('#visitorName').classList.remove('invalid');
+  if (!form.visitorType) errs.push('Visitor type');
+  if (!$('#purpose').value) errs.push('Purpose');
+  if (cfg.requirePhoto && !form.photo) errs.push('Photo');
+  if (!$('#consent').checked) errs.push('Privacy notice tick');
+  if (errs.length) { toast('Please complete: ' + errs.join(', '), true); return; }
+
+  if (records.list.some(r => r.status === 'IN' && r.idNumber === id.value)) {
+    if (!await confirmBox('Already on site', 'This ID is already checked in and has not checked out. Register again anyway?', 'Register again')) return;
+  }
+  if (lookupFlag) {
+    if (!await confirmBox('Watch-list visitor', '<b style="color:#b91c1c">' + esc(lookupFlag) + '</b><br><br>Only continue if the administration has approved entry. An alert email will be sent.', 'Approved – check in')) return;
+  }
+
+  const now = new Date();
+  const data = {
+    clientId: uid(), clientTime: now.toISOString(), campus: dev.campus, device: dev.device, guard: dev.guard,
+    idType: form.idType, idNumber: id.value, mobile: mob.value, visitorName: name,
+    visitorType: form.visitorType, company: $('#company').value.trim(), companions: +$('#companions').value || 0,
+    vehiclePlate: $('#vehiclePlate').value.trim().toUpperCase(), purpose: $('#purpose').value,
+    hostName: $('#hostName').value.trim(), department: $('#department').value.trim(), notes: $('#notes').value.trim(),
+    photo: cfg.savePhotos ? form.photo : '',
+  };
+  const local = Object.assign({}, data, { photo: undefined, photoLocal: form.photo, visitId: '', badgeNo: '', status: 'IN', pending: true,
+    date: todayStr(), checkIn: data.clientTime, checkInTime: hhmm(now), flag: lookupFlag ? 'WATCHLIST: ' + lookupFlag : '' });
+  ensureDay(); upsert(local); saveRecords();
+  queue.push({ type: 'checkin', data, flagShown: !!lookupFlag }); saveQueue();
+
+  $('#submitBtn').disabled = true; $('#submitBtn').textContent = 'Saving…';
+  await Promise.race([flush(), new Promise(r => setTimeout(r, 12000))]);
+  $('#submitBtn').disabled = false; $('#submitBtn').textContent = '✔ Check in visitor';
+
+  const rec = records.list.find(r => r.clientId === data.clientId) || local;
+  if (!rec.badgeNo) {   // offline – temporary pass number
+    const seq = store.get(KEYS.seq, { d: '', n: 0 }); if (seq.d !== todayStr()) { seq.d = todayStr(); seq.n = 0; }
+    seq.n++; store.set(KEYS.seq, seq);
+    rec.tempBadge = (dev.campusCode || 'G') + '-OFF-' + String(seq.n).padStart(3, '0'); saveRecords();
+  }
+  showDone(rec);
+  renderSite(); renderLog();
+});
+
+function showDone(rec) {
+  const offline = !rec.badgeNo;
+  $('#doneIco').className = 'success-ico'; $('#doneIco').textContent = '✓';
+  $('#doneTitle').textContent = 'Checked in';
+  $('#doneSub').textContent = rec.visitorName + ' · ' + rec.visitorType + (rec.hostName ? ' · to meet ' + rec.hostName : '');
+  $('#doneBadge').textContent = rec.badgeNo || rec.tempBadge;
+  $('#doneNote').textContent = offline ? 'Saved on this device – it will upload automatically when the connection is back.' : 'Saved to the central register at ' + rec.checkInTime + '.';
+  $('#donePrint').onclick = () => printPass(rec);
+  open('doneModal');
+  setTimeout(() => $('#doneOk').focus(), 50);
+}
+$('#doneOk').onclick = () => { close('doneModal'); resetForm(); };
+
+function showFlagAlert(name, flag) {
+  $('#doneIco').className = 'alert-ico'; $('#doneIco').textContent = '!';
+  $('#doneTitle').textContent = 'Watch-list match';
+  $('#doneSub').innerHTML = '<b>' + esc(name) + '</b> matches the watch-list: ' + esc(flag) + '. The administration has been emailed.';
+  $('#doneBadge').textContent = ''; $('#doneNote').textContent = '';
+  $('#donePrint').onclick = null; open('doneModal');
+}
+
+/* ───────────── camera: QID scan + visitor photo ───────────── */
+let camStream = null, camMode = '';
+async function startCam(mode) {
+  camMode = mode;
+  $('#camTitle').textContent = mode === 'qid' ? 'Scan QID card' : 'Visitor photo';
+  $('#camSub').textContent = mode === 'qid' ? 'Hold the FRONT of the card flat, fill the frame, avoid glare.' : 'Face the camera, shoulders and face in frame.';
+  $('#camMsg').textContent = ''; $('#camVideo').classList.remove('hidden'); $('#camCanvas').classList.add('hidden');
+  $('#camShot').disabled = false; $('#camShot').textContent = 'Capture';
+  open('camModal');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#camMsg').textContent = 'Camera not available (page must be opened over https).'; $('#camShot').disabled = true; return; }
+  try {
+    const pref = store.get('nisv_cam_' + mode, '');
+    const constraints = { video: pref ? { deviceId: { exact: pref }, width: { ideal: 1920 } } : { facingMode: mode === 'qid' ? 'environment' : 'user', width: { ideal: 1920 } }, audio: false };
+    camStream = await navigator.mediaDevices.getUserMedia(constraints).catch(() => navigator.mediaDevices.getUserMedia({ video: true }));
+    $('#camVideo').srcObject = camStream;
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const sel = $('#camSelect');
+    if (cams.length > 1) {
+      const cur = camStream.getVideoTracks()[0].getSettings().deviceId;
+      sel.innerHTML = cams.map((c, i) => `<option value="${esc(c.deviceId)}" ${c.deviceId === cur ? 'selected' : ''}>${esc(c.label || 'Camera ' + (i + 1))}</option>`).join('');
+      sel.classList.remove('hidden');
+    } else sel.classList.add('hidden');
+  } catch (e) { $('#camMsg').textContent = 'Camera blocked: ' + e.message; $('#camShot').disabled = true; }
+}
+function stopCam() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; close('camModal'); }
+$('#camSelect').onchange = () => { store.set('nisv_cam_' + camMode, $('#camSelect').value); if (camStream) camStream.getTracks().forEach(t => t.stop()); startCam(camMode); };
+$('#camCancel').onclick = stopCam;
+$('#scanBtn').onclick = () => startCam('qid');
+$('#photoBtn').onclick = () => startCam('photo');
+$('#photoClear').onclick = () => setPhoto('');
+
+function setPhoto(dataUrl) {
+  form.photo = dataUrl;
+  const t = $('#photoThumb');
+  t.style.backgroundImage = dataUrl ? `url(${dataUrl})` : ''; t.textContent = dataUrl ? '' : 'No photo';
+  $('#photoClear').classList.toggle('hidden', !dataUrl);
+  $('#photoBtn').textContent = dataUrl ? '📸 Retake' : '📸 Take photo';
+}
+
+$('#camShot').onclick = async () => {
+  const v = $('#camVideo'); if (!v.videoWidth) return;
+  if (camMode === 'photo') {
+    // square, 360px, ~25 KB JPEG
+    const s = Math.min(v.videoWidth, v.videoHeight), c = document.createElement('canvas');
+    c.width = c.height = 360;
+    c.getContext('2d').drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 360, 360);
+    setPhoto(c.toDataURL('image/jpeg', 0.72)); stopCam(); return;
+  }
+  // QID OCR
+  const c = $('#camCanvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(v, 0, 0);
+  v.classList.add('hidden'); c.classList.remove('hidden');
+  $('#camShot').disabled = true; $('#camMsg').textContent = 'Reading card… (first scan downloads the OCR engine, ~10 s)';
+  try {
+    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    const { data } = await Tesseract.recognize(c, 'eng');
+    const res = parseQID(data.text);
+    if (!res.qid) {
+      $('#camMsg').innerHTML = '<span style="color:#b91c1c">Could not find an 11-digit QID. Try again closer, without glare – or type it.</span>';
+      v.classList.remove('hidden'); c.classList.add('hidden'); $('#camShot').disabled = false; $('#camShot').textContent = 'Try again';
+      return;
+    }
+    stopCam();
+    $$('#idTypeSeg button')[0].click();
+    $('#idNumber').value = res.qid; validateId();
+    if (res.name && !$('#visitorName').value.trim()) $('#visitorName').value = res.name;
+    toast('QID read: ' + res.qid + (res.name ? ' · ' + res.name : '') + ' – please verify');
+    doLookup();
+  } catch (e) {
+    $('#camMsg').textContent = 'OCR failed: ' + e.message; $('#camShot').disabled = false;
+    v.classList.remove('hidden'); c.classList.add('hidden');
+  }
+};
+function parseQID(text) {
+  const t = text.replace(/\r/g, '');
+  const digits = t.replace(/[ .\-]/g, '').replace(/[Oo]/g, '0');
+  const m = digits.match(/[23]\d{10}/g) || [];
+  const qid = m.find(x => checkQID(x).ok) || '';
+  let name = '';
+  const lines = t.split('\n').map(l => l.trim()).filter(Boolean);
+  for (let i = 0; i < lines.length; i++) {
+    const mm = lines[i].match(/^name\s*[:.]?\s*(.*)$/i);
+    if (mm) { name = (mm[1] || lines[i + 1] || '').replace(/[^A-Za-z .'-]/g, '').trim(); break; }
+  }
+  if (name.length < 3) name = '';
+  name = name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  return { qid, name };
+}
+const loaded = {};
+function loadScript(src) {
+  if (loaded[src]) return loaded[src];
+  return (loaded[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res;
+    s.onerror = () => { delete loaded[src]; rej(new Error('Could not load ' + src.split('/')[2])); };
+    document.head.appendChild(s);
+  }));
+}
+
+/* ───────────── on-site list & check-out ───────────── */
+function minsSince(iso) { return iso ? Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)) : 0; }
+function fmtDur(m) { return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h ' + pad(m % 60) + 'm'; }
+function matches(r, q) {
+  if (!q) return true;
+  q = q.toLowerCase();
+  return [r.visitorName, r.idNumber, r.mobile, r.badgeNo, r.tempBadge, r.hostName, r.company, r.vehiclePlate, r.visitorType]
+    .some(v => String(v || '').toLowerCase().includes(q));
+}
+function renderSite() {
+  const inside = records.list.filter(r => r.status === 'IN').sort((a, b) => String(b.checkIn).localeCompare(String(a.checkIn)));
+  $('#siteCount').textContent = inside.length;
+  const q = $('#siteSearch').value.trim();
+  const list = inside.filter(r => matches(r, q));
+  const overMin = (cfg.overstayHours || 3) * 60;
+  $('#visitList').innerHTML = list.length ? list.map(r => {
+    const m = minsSince(r.checkIn), over = m > overMin, old = r.date && r.date !== todayStr();
+    const img = r.photoLocal ? `style="background-image:url(${r.photoLocal})"` : '';
+    const ini = img ? '' : esc((r.visitorName || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase());
+    const key = esc(r.visitId || r.clientId);
+    return `<div class="visit ${r.flag ? 'flag' : over || old ? 'over' : ''}">
+      <div class="av" ${img}>${ini}</div>
+      <div class="info">
+        <div class="nm" title="${esc(r.visitorName)}">${esc(r.visitorName)}</div>
+        <div class="meta">${esc(r.visitorType || '')}${r.companions ? ' · +' + r.companions : ''}${r.hostName ? ' · ' + esc(r.hostName) : ''}</div>
+        <div class="meta">${esc(r.badgeNo || r.tempBadge || '')} · ${esc(r.mobile || '')}</div>
+        <div class="foot">
+          <span>${r.pending ? '<span class="tag pend">Not synced</span> ' : ''}${r.flag ? '<span class="tag bad">Watch-list</span> ' : ''}${old ? '<span class="tag warn">Since ' + esc(r.date) + '</span>' : `<span class="tag ${over ? 'warn' : ''}">In ${esc(r.checkInTime)} · ${fmtDur(m)}${over ? ' ⚠' : ''}</span>`}</span>
+          <button class="btn navy" data-out="${key}" style="min-height:38px;padding:6px 14px">Check out</button>
+        </div>
+      </div></div>`;
+  }).join('') : `<div class="empty">${q ? 'No match for “' + esc(q) + '”' : 'No visitors on site right now.'}</div>`;
+}
+$('#visitList').onclick = e => { const b = e.target.closest('[data-out]'); if (b) checkOut(b.dataset.out); };
+$('#siteSearch').addEventListener('input', renderSite);
+$('#siteSearch').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const q = $('#siteSearch').value.trim().toUpperCase(); if (!q) return;
+  const hit = records.list.find(r => r.status === 'IN' && [r.badgeNo, r.tempBadge, r.idNumber, r.visitId].some(v => String(v || '').toUpperCase() === q));
+  if (hit) checkOut(hit.visitId || hit.clientId);
+});
+$('#refreshBtn').onclick = () => refresh(false);
+
+async function checkOut(key) {
+  const r = records.list.find(x => x.visitId === key || x.clientId === key);
+  if (!r || r.status !== 'IN') return;
+  if (!await confirmBox('Check out', `<b>${esc(r.visitorName)}</b> · ${esc(r.badgeNo || r.tempBadge || '')}<br>In at ${esc(r.checkInTime)} (${fmtDur(minsSince(r.checkIn))}). Collect the visitor pass.`, 'Check out')) return;
+  const now = new Date();
+  Object.assign(r, { status: 'OUT', checkOut: now.toISOString(), checkOutTime: hhmm(now), durationMin: minsSince(r.checkIn), guardOut: dev.guard, pendingOut: true });
+  saveRecords();
+  queue.push({ type: 'checkout', data: { visitId: r.visitId || '', clientId: r.clientId || '', clientTime: now.toISOString(), guard: dev.guard } });
+  saveQueue();
+  $('#siteSearch').value = '';
+  renderSite(); renderLog();
+  toast('✓ ' + r.visitorName + ' checked out');
+  flush();
+}
+
+/* ───────────── today's log ───────────── */
+function todayRows() { return records.list.filter(r => r.date === todayStr() || r.status === 'IN').sort((a, b) => String(a.checkIn).localeCompare(String(b.checkIn))); }
+function renderLog() {
+  const rows = todayRows(), q = $('#logSearch').value.trim();
+  const people = rows.reduce((a, r) => a + 1 + (+r.companions || 0), 0);
+  const inside = rows.filter(r => r.status === 'IN').length;
+  const byType = {};
+  rows.forEach(r => byType[r.visitorType || '—'] = (byType[r.visitorType || '—'] || 0) + 1);
+  const top = Object.entries(byType).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  $('#stats').innerHTML = `<div class="stat"><b>${rows.length}</b><span>Visits today</span></div>
+    <div class="stat"><b>${people}</b><span>People incl. companions</span></div>
+    <div class="stat"><b>${inside}</b><span>On site now</span></div>
+    <div class="stat"><b>${rows.length - inside}</b><span>Checked out</span></div>` +
+    top.map(([t, n]) => `<div class="stat"><b>${n}</b><span>${esc(t)}</span></div>`).join('');
+  const list = rows.filter(r => matches(r, q));
+  $('#logTable').innerHTML = '<thead><tr><th>#</th><th>Badge</th><th>Name</th><th>ID</th><th>Mobile</th><th>Type</th><th>Company / Student</th><th>Purpose</th><th>Meeting</th><th>In</th><th>Out</th><th>Stay</th><th>Status</th></tr></thead><tbody>' +
+    (list.length ? list.map((r, i) => `<tr>
+      <td class="num">${i + 1}</td><td>${esc(r.badgeNo || r.tempBadge || '')}</td><td><b>${esc(r.visitorName)}</b>${r.companions ? ' +' + r.companions : ''}</td>
+      <td>${esc(r.idNumber)}</td><td>${esc(r.mobile)}</td><td>${esc(r.visitorType)}</td><td>${esc(r.company)}</td><td>${esc(r.purpose)}</td>
+      <td>${esc([r.hostName, r.department].filter(Boolean).join(' · '))}</td><td>${esc(r.checkInTime)}</td><td>${esc(r.checkOutTime || '')}</td>
+      <td class="num">${r.status === 'IN' ? fmtDur(minsSince(r.checkIn)) : (r.durationMin !== '' && r.durationMin != null ? fmtDur(+r.durationMin) : '')}</td>
+      <td>${r.flag ? '<span class="tag bad">Watch</span> ' : ''}${r.status === 'IN' ? '<span class="tag warn">On site</span>' : '<span class="tag ok">Out</span>'}${r.pending || r.pendingOut ? ' <span class="tag pend">Sync</span>' : ''}</td>
+    </tr>`).join('') : '<tr><td colspan="13" class="empty">No visitors yet today.</td></tr>') + '</tbody>';
+}
+$('#logSearch').addEventListener('input', renderLog);
+$('#printLogBtn').onclick = () => {
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups to print', true); return; }
+  w.document.write(`<html><head><title>Visitor log ${todayStr()}</title><style>body{font:12px Arial}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#eee}</style></head><body>
+    <h2>${esc(cfg.schoolName)} – ${esc(dev.campus)} – Visitor log ${todayStr()}</h2>${$('#stats').innerText.replace(/\n+/g, ' · ')}<br><br>${$('#logTable').outerHTML}</body></html>`);
+  w.document.close(); w.focus(); w.print();
+};
+$('#xlsBtn').onclick = async () => {
+  const rows = todayRows().map((r, i) => ({ '#': i + 1, Badge: r.badgeNo || r.tempBadge || '', Name: r.visitorName, 'ID type': r.idType, 'ID number': r.idNumber,
+    Mobile: r.mobile, Type: r.visitorType, 'Company / Student': r.company, Companions: +r.companions || 0, Vehicle: r.vehiclePlate,
+    Purpose: r.purpose, Meeting: r.hostName, Department: r.department, In: r.checkInTime, Out: r.checkOutTime || '',
+    Minutes: r.status === 'IN' ? '' : r.durationMin, Status: r.status, 'Guard in': r.guardIn || r.guard, 'Guard out': r.guardOut || '', Flag: r.flag || '' }));
+  const fname = `Visitors_${(dev.campus || 'campus').replace(/\W+/g, '_')}_${todayStr()}`;
+  try {
+    await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Visitors'); XLSX.writeFile(wb, fname + '.xlsx');
+  } catch (e) {   // fallback: CSV opens in Excel too
+    const head = Object.keys(rows[0] || { Name: '' });
+    const csv = [head].concat(rows.map(r => head.map(h => r[h]))).map(l => l.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = fname + '.csv'; a.click();
+  }
+};
+
+/* ───────────── visitor pass printing ───────────── */
+async function printPass(r) {
+  const badge = r.badgeNo || r.tempBadge || '';
+  let qr = '';
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
+    const q = qrcode(0, 'M'); q.addData(badge); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 0 });
+  } catch (e) { /* print without QR */ }
+  const d = new Date(r.checkIn || Date.now());
+  $('#printArea').innerHTML = `<div class="pass">
+    <div class="sch">${esc(cfg.schoolName)}</div><div class="cmp">${esc(dev.campus)}</div>
+    <div class="v">VISITOR</div>
+    ${r.photoLocal ? `<img class="ph" src="${r.photoLocal}" alt="">` : ''}
+    <div class="nm">${esc(r.visitorName)}</div>
+    <div class="ln">${esc(r.visitorType)}${r.companions ? ' (+' + r.companions + ')' : ''}</div>
+    ${r.hostName || r.department ? `<div class="ln">To meet: <b>${esc([r.hostName, r.department].filter(Boolean).join(', '))}</b></div>` : ''}
+    <div class="ln">${d.toLocaleDateString('en-GB')} · In ${esc(r.checkInTime)}</div>
+    <div class="bn">${esc(badge)}</div>
+    ${qr ? `<div class="qr">${qr}</div>` : ''}
+    <div class="ft">Valid today only · Wear visibly · Return at the gate on exit</div></div>`;
+  setTimeout(() => window.print(), 150);
+}
+
+/* ───────────── timers & boot ───────────── */
+function tick() {
+  const n = new Date();
+  $('#clock').textContent = n.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }) + ' · ' + hhmm(n);
+}
+window.addEventListener('online', () => { setOnline(true); flush().then(() => refresh(true)); });
+window.addEventListener('offline', () => setOnline(false));
+$('#netPill').onclick = () => { toast(queue.length ? 'Uploading ' + queue.length + ' record(s)…' : 'Checking connection…'); refresh(false); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#camModal').classList.contains('hidden')) stopCam(); } });
+
+tick(); setInterval(tick, 15000);
+setInterval(() => { if (!document.hidden) renderSite(); }, 60000);          // live durations
+setInterval(() => { if (!document.hidden && dev) refresh(true); }, 90000);  // pick up other gates' changes
+setInterval(() => { if (queue.length) flush(); }, 30000);                   // retry queue
+
+ensureDay(); applyCfg(); updateNet(); renderSite(); renderLog();
+if (!dev) openSetup(true);
+else {
+  refresh(true);
+  api('config').then(j => { cfg = Object.assign({}, DEFAULT_CFG, j.config); store.set(KEYS.cfg, cfg); const keep = form.visitorType; applyCfg(); if (keep) { const b = $$('#typeChips button').find(x => x.dataset.v === keep); if (b) b.click(); } }).catch(() => {});
+  if (!dev.guard) askGuard();
+}
+})();
+</script>
+</body>
+</html>
